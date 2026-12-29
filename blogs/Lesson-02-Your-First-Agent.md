@@ -1,6 +1,6 @@
 # Lesson 2: Your First Agent
 
-In this lesson, we'll build and run our first working ADK agent: a simple assistant for a retail bank's customer support desk that explains everyday banking terms like APR, EMI, KYC, and overdraft in plain English language. It won't touch real customer data nor do anything BFSI-specific yet, that starts in Lesson 3, but it's enough to show you the three things every ADK agent needs, and the two ways you can run one on your machine.
+In this lesson, we'll build and run our first working ADK agent: a simple assistant for a retail bank's customer support desk that explains everyday banking terms like APR, EMI, KYC, overdraft etc. in plain English language - these are _general terms_ that apply across all banks, nothing specific to any bank (so your bank's specific products won't work!). It won't touch real customer data nor do anything BFSI-specific yet, that starts in Lesson 3, but it's enough to show you the three things every ADK agent needs, and the two ways you can run one on your machine.
 
 We'll also see the same agent answer using two different models, Claude Haiku and Gemini Flash, by changing a single line of code! It tells you something about ADK: your agent code generally doesn't change when you swap the model underneath it, and it's really easy to switch the underlying model when using the ADK.
 
@@ -10,7 +10,7 @@ We'll also see how we can _tweak_ the behavior of our agent via _hyper-parameter
 
 ## Step 1: Create the agent folder
 
-Every ADK agent lives in its own folder with a specific, small structure: an `agent.py` file that defines and exports a `root_agent`, and an `__init__.py` that imports it so ADK can find it.
+Every ADK agent lives in its own folder with a specific, small structure: an `agent.py` file that defines and exports a `root_agent`, and an `__init__.py` that imports it so ADK can find it. We will add more files to this structure as we progress along our series.
 
 Open the project root folder (`adk2_tutorial`) in a terminal and run the following commands:
 
