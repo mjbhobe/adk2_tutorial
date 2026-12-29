@@ -1,6 +1,6 @@
 # Lesson 1: Setting Up Your ADK Environment
 
-Before you write a single agent, you need a workspace that won't fight you later. We're going to set up one shared project for this entire series, using `uv` for environment management, Python 3.12, and a direct connection to Claude, without pulling in LiteLLM. By the end of this lesson, you'll have a working ADK install and a verified connection to Claude Haiku, without having built an agent yet. 
+Before you write a single agent, you need a workspace that won't fight you later. We're going to set up one shared project for this entire series, using `uv` for environment management, Python 3.12, and a direct connection to Claude, without pulling in `LiteLLM`. By the end of this lesson, you'll have a working ADK install and a verified connection to Claude Haiku, without having built an agent yet. 
 
 ## Why one shared project instead of separate ones for each example?
 
@@ -11,7 +11,8 @@ Two reasons for this:
 - `adk web` can browse a whole directory of agent subfolders at once, so you'll have a dropdown of every agent you've built so far, and can pick anyone and test it in the application, rather than having to run `adk web` separately for each project. `adk web` is a tool provided by the ADK test your agents - we'll see how to use it later.
 - You only manage one virtual environment and one set of API keys, instead of copy-pasting `.env` files into every project folder. This is very convenient when we are learning a new framework, such as the ADK.
 
-> 📌 **NOTE:** this is not the way you'd structure your projects in production. For production use, each project should have it's own separate folder, with it's own `.env` file holding the API keys, it's own config files etc.
+> [!Note] 
+> 📌 This is not the way you'd structure your projects in production. For production use, each project should have it's own separate folder, with it's own `.env` file holding the API keys, it's own config files etc.
 
 ## Step 1: Install uv
 
@@ -35,13 +36,13 @@ Verify it landed correctly:
 uv --version
 ```
 
-You want `0.5.0` or newer. `uv` handles both your Python version and your dependencies, so you don't need a separate pyenv or conda setup.
+You want `0.5.0` or newer. `uv` handles both your Python version and your dependencies, so you don't need a separate `pyenv` or `conda`/`miniconda` setup.
 
 ## Step 2: Create the project
 
 We'll create all the code under a parent `adk2_tutorial` folder. We'll call this the **root folder of our project** - a phrase I'll use several times across the lessons. This folder can be created _anywhere_ on disk. We'll build our projects under this folder.
 
-Start a new terminal and `cd` to the parent folder under which you'll be creating the `adk2_tutorial` folder.
+Start a new terminal and `cd` to the folder _under_ which you'll be creating the `adk2_tutorial` folder (for example, `C:\code` on Windows or `~/code` on Linux/Mac - this could be any folder on your machine). Type in the following commands in sequence shown below:
 
 ```bash
 uv init adk2_tutorial --python 3.12
@@ -49,7 +50,7 @@ cd adk2_tutorial
 uv venv
 ```
 
-This gives you a `pyproject.toml`, a `.python-version` pinned to 3.12, and a placeholder `main.py` in the `adk2_tutorial` folder - you can delete the `main.py` file, we don't need it. The `uv venv` command creates an empty virtual environment explicitly inside a `.venv` sub-directory (i.e. `adk2_tutorial/.venv`) without installing dependencies.
+This gives you a `pyproject.toml`, a `.python-version` pinned to 3.12, and a placeholder `main.py` in the `adk2_tutorial` folder - you can delete the `main.py` file, we don't need it. The `uv venv` command creates an empty virtual environment explicitly inside a `.venv` sub-directory (i.e. `adk2_tutorial/.venv`) without installing any dependencies.
 
 Activate the local environment you just created by running the following command from the `adk2_tutorial` folder. Choose the command appropriate to your OS and your preferred shell.
 
@@ -64,11 +65,13 @@ source .venv/Scripts/activate
 .venv\Scripts\Activate.ps1
 ```
 
-> 📌**NOTE:** you should always activate the local environment before installing any new modules or running any code we create.
+> [!Note]
+> 📌 You should always activate the local environment before installing any new modules/dependencies or running any code we create.
 
-I switch between a Manjaro Linux and Windows 11 machine. I have setup my Windows 11 machine with the `git-bash` shell, that helps me run the same Linux commands on Windows. I use VS Code as my IDE and my default terminal is also the `git-bash` shell. You'll get the `git bash` shell _for free_ on Windows 11 once you install Git for Windows. I highly recommend you get `git bash` on Windows too.
+> [!Tip]
+> I switch between a Manjaro Linux and Windows 11 machines. I have setup my Windows 11 machine with the `git-bash` shell, that helps me run the same Linux commands on Windows. I use VS Code as my IDE and my the VS Code terminal is also configured to use `git-bash` as the default shell. You'll get the `git bash` shell _for free_ on Windows 11 once you install Git for Windows. I highly recommend you get `git bash` on Windows too.
 
-Throughout this series you'll notice that I use the Linux/Mac version of the commands (such as `source .venv/bin/activate`. Replace it with the appropriate command for your OS and preferred shell.)
+Throughout this series you'll notice that I use the Linux/Mac version of the commands (such as `source .venv/bin/activate`. You'll be able to type these commands as-is if you use the `git-bash` shell on Windows. One more reason why you should setuip the `git-bash` shell on Windows.
 
 Confirm the interpreter version:
 
@@ -80,7 +83,7 @@ You should see `Python 3.12.x`. ADK 2.x requires Python 3.10 or newer.
 
 ## Step 3: Add ADK and its dependencies
 
-**Once your local environment is activated** (don't forget this step!!), run the following commands to add the required modules.
+**Once your local environment is activated** ( 🎗️ Don't forget this step!!), type in the following commands to install the required modules in the local environment.
 
 ```bash
 uv add google-adk==2.5.0
@@ -106,7 +109,7 @@ You will need two - one for our default Claude LLM and the other for the Gemini 
 
 Nothing in this series gets hardcoded into Python files. Two config files carry everything.
 
-Create `.env` file in the project root (i.e. in the `adk2_tutorial` folder) - this is for all your API keys.
+Create `.env` file in the project root (i.e. in the `adk2_tutorial` folder) - this is to hold all your API keys.
 
 ```bash
 # .env
@@ -120,7 +123,7 @@ GOOGLE_GENAI_USE_VERTEXAI=FALSE
 
 `GOOGLE_GENAI_USE_VERTEXAI=FALSE` tells ADK to hit the Gemini API directly through your AI Studio key instead of expecting a Vertex AI / GCP project. We'll flip that later, in the deployment lesson, once we actually provision GCP resources.
 
-Create `config/models.yaml`. This is the file that encodes our Haiku-first, Sonnet-if-needed, Gemini-Flash-last-resort policy, so every lesson reads from the same place instead of each agent deciding for itself:
+Create `config/models.yaml` file. This is the file that encodes our Haiku-first, Sonnet-if-needed, Gemini-Flash-last-resort policy, so every lesson reads from the same place instead of each agent deciding for itself. Type in the following code:
 
 ```yaml
 # config/models.yaml
@@ -151,7 +154,8 @@ lesson_overrides: { }
 
 Keeping this in YAML rather than Python means you can change your entire series' model policy by editing one file, and it also gives you a single place to look if you want to change your provider.
 
-> 📌 **NOTE:** Our aim is to minimize the cost you incur when learning a new framework like the ADK. API access of leading model providers - OpenAI (GPT-models), Anthropic (Claude models) and Google (Gemini models) - is not free. 
+> [!Note] 
+> 📌 Our aim is to minimize the cost you incur when learning a new framework like the ADK. API access of leading model providers - OpenAI (GPT-models), Anthropic (Claude models) and Google (Gemini models) - is not free. 
 >
 > We default to using the "cheapest" model in all our examples, unless the use-case specifically calls for using a more costly model.
 
@@ -283,7 +287,7 @@ if __name__ == "__main__":
     main()
 ```
 
-**Run it**: from the terminal window, run the following command from the project root (`adk2_tutorial`) folder:
+**Run it**: from the terminal window, run the following command from the project root (`adk2_tutorial`) folder, _after_ activating local Python environment as explained earlier:
 
 ```bash
 uv run scripts/verify_setup.py
@@ -331,7 +335,12 @@ dependencies = [
 ]
 ```
 
-## A word on cost
+> [!Warning]
+> Add a `.gitignore` file in the `adk2_tutorial` folder and ensure that it has an entry for your `.env` file. This prevents you from accidentally adding `.env` to your version control (`git` repo) and making your API keys publicly accessible!
 
-This lesson cost you close to nothing: a single ten-token request to Haiku. That pattern holds for most of the series. The lessons that cost real money are the ones running multi-agent loops or deploying to GCP, and we'll flag ballpark costs before those specifically.
+## Conclusion
+
+In this lesson we have setup a local environment that we will use in subsequent lessons to develop our agents. We installed all needed packages, setup API keys and verified that our local environment is setup properly.
+
+From the next lesson, we'll start developing Agents using ADK.
 

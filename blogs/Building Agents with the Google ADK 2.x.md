@@ -1,4 +1,4 @@
-# Building Agents with the Google ADK 2.x - A tutorial series 
+# Building Agents with the Google ADK 2.x and Claude LLM - A tutorial series 
 
 ## What is Google ADK?
 
@@ -47,13 +47,11 @@ You already know LangChain and LangGraph, so here's the honest comparison rather
 
 If you're coming from LangGraph specifically: the mental model translates reasonably well once you reach ADK 2.0's `Workflow` class, since both frameworks eventually converged on graph-based orchestration with explicit edges. Where they genuinely differ is scope. LangGraph gives you the graph and expects you to build most of the surrounding infrastructure (tool integration patterns, deployment, evaluation) yourself or via the wider LangChain ecosystem. ADK bundles more of that in the box: sessions, memory services, an evaluation framework, MCP and A2A support, and a defined path to Cloud Run or Vertex AI deployment, all under one framework. That's a real trade-off, not a strictly better one: you gain a more complete out-of-the-box toolkit, and you give up some of the fine-grained control and ecosystem maturity LangGraph has built up over a longer production history.
 
-We'll call out specific LangChain/LangGraph parallels throughout the series wherever a concept maps closely, since that's the fastest way for you to build real intuition rather than starting from zero.
-
 ## How this series works
 
 Every lesson is a self-contained,  tutorial: full project setup, complete code for every file (nothing hardcoded that should be config), and instructions to run it locally with `adk run`, `adk web`, or `uv run main.py`, depending on what fits the lesson. From Lesson 3 onward, every example is a real BFSI (Banking, Financial Services, and Insurance) application, not a toy. We're building things like loan underwriting pipelines, credit risk scorers, KYC onboarding flows, and investment research agents, using free public data sources like `yfinance` for market data.
 
-On models: Claude Haiku is the default for nearly everything, since it's the cheapest capable option and keeps this series affordable to actually follow along with. We escalate to Claude Sonnet only where a lesson genuinely needs stronger reasoning, and I'll say so explicitly when that happens. Gemini Flash appears in exactly one lesson, where ADK's built-in Google Search grounding tool requires a Gemini model by design. Claude Opus is never required anywhere in this series.
+**On models (LLMs) we use:** Claude Haiku is the default for nearly everything, since it's the cheapest capable option and keeps this series affordable to actually follow along with. We escalate to Claude Sonnet only where a lesson genuinely needs stronger reasoning, and I'll say so explicitly when that happens. Gemini Flash appears in exactly one lesson, where ADK's built-in Google Search grounding tool requires a Gemini model by design. Claude Opus is never required anywhere in this series. This choice runs counter to Anthropic's recommendations of defaulting to Sonnect for most tasks - moving up to Opus for deep research & down to Haiku for quick tasks run at volume. This is deliberate choice, as I am writing a tutorial series and I wanty you to incur the minimum cost token cost when running the examples.
 
 ## The lesson outline
 
