@@ -86,12 +86,13 @@ Before we move on, let's understand what each of the parameters of the `Agent`'s
 | **`instruction`** (mandatory❗) | **The system prompt**: your agent's standing directions for how to behave, what tone to use, and what it should and shouldn't do. This is the single biggest lever you have over an agent's behavior, and it's worth spending real time on. Later in the series, once we cover sessions and state, you'll see this field can also contain placeholders like `{customer_name}` that get filled in from live conversation data, rather than being fixed text like it is here.|
 | **`description`** (optional) | A short, one-line summary of what this agent does, separate from `instruction`. It doesn't affect how the agent behaves at all. It matters once an agent has other agents working under it: the parent uses each sub-agent's `description` to decide which one to hand a task to - so when it comes to multi-agent systems, treat this as mandatory. In this lesson, with a single standalone agent, it's doing nothing functionally yet, but it's good practice to write it accurately from the start, since it becomes load-bearing the moment this agent joins a larger system in later lessons.|
 
-> 📌 **NOTE** These aren't the only attributes of the `Agent`'s constructor. There are many more, which we will gradually _expose_ in later lessons.
+> [!NOTE] 
+> 📌  These aren't the only attributes of the `Agent`'s constructor. There are many more, which we will gradually _expose_ in later lessons.
 
 > [!Caution]
 > **A caveat worth knowing:** Claude and Gemini aren't resolved the same way
 >
-> Notice that Gemini gets passed in as a plain string (`"gemini-3.5-flash-lite"`), but Claude gets wrapped in an `AnthropicLlm(...)` object instead of a string like `"claude-haiku-4-5-20251001"`. This isn't a style choice, it's necessary. Make a note of this so it doesn't trip you up later.
+> Notice that Gemini model gets passed in as a plain string (`"gemini-3.5-flash-lite"`), but Claude gets wrapped in an `AnthropicLlm(...)` object instead of a string like `"claude-haiku-4-5-20251001"`. This isn't a style choice, it's necessary. Make a note of this so it doesn't trip you up later.
 >
 > When you give ADK a plain model name string, it looks the name up against a set of built-in patterns to decide which provider to use. Gemini names resolve straight to ADK's native Gemini support, no extra step needed. Claude names, if left as a plain string, resolve to a version of Claude meant to run through Google Cloud's Vertex AI, which expects a GCP project to be configured. Since we're using a direct Anthropic API key instead, a bare Claude string would fail with a configuration error. Wrapping it in `AnthropicLlm(...)` sidesteps that entirely and talks to Anthropic directly, using the `ANTHROPIC_API_KEY` you already set in `.env`. You'll use this same pattern every time you reach for Claude in this series.
 
@@ -153,7 +154,7 @@ What does APR mean?
 
 Within a few seconds you should see a short, plain-language explanation come back, written the way you'd expect a bank's support desk to explain it to a new customer. For example you may see something like this (your text will look different from mine because LLM output is not deterministic!):
 
-```bash
+```text
 [user]: What does APR mean?
 [bfsi_support_desk_agent]: **APR** stands for **Annual Percentage Rate**. It's the yearly cost of borrowing money, shown as a percentage.
 
@@ -168,9 +169,9 @@ Try a couple more terms if you like: EMI, KYC, overdraft. Type `exit` or press `
 > [!Tip]
 > 🎗️ How to supress excessive logging messages when using `adk run`**?
 >
-> You may have noticed a lot of log messages "dumped" on your terminal before you see the `Running agent bfsi_support_desk_agent, type exit to exit.` message. This can be quite distracting & frankly annoying at times 🤬.
-> 
-> Here's a quick & easy way of supressing all those messages - run the applicable option below depending on which "shell" (terminal) you are using:
+> If your eyes are ageing like mine and you find it hard to spot the exact prompt & response in the maze of logging messages, then there is good news for you!
+>
+> Here's a quick & easy way of supressing all those log messages - run the applicable option below depending on which "shell" (terminal) you are using:
 >
 > **Bash/Zsh/Git-bash**: `PYTHONWARNINGS=ignore uv run adk run agents/lesson02_first_agent`
 >
@@ -178,20 +179,21 @@ Try a couple more terms if you like: EMI, KYC, overdraft. Type `exit` or press `
 >
 > **Windows PowerShell**: `$env:PYTHONWARNINGS="ignore"; uv run adk run agents/lesson02_first_agent`
 >
-> This will suppress MOST of the messages, making for a much cleaner screen 😊.
+> This will suppress MOST of the messages, making for a much cleaner screen and much less squinting 😊.
 
 ## Step 4: Run it with `adk web`
 
 `adk web` starts a local browser-based chat UI, and it becomes genuinely useful once you have more than one agent in your project, since it lists every agent it finds in a dropdown. Run it from your project root (`adk2_tutorial`), pointing at the `agents/` folder rather than this one lesson's subfolder:
 
 ```bash
+# run these commands from root (adk2_tutorial) folder
 source .venv/bin/activate
 uv run adk web agents
 ```
 
 > 📌 **NOTE:** we are pointing to the _parent_ `agents` folder, not the sub-folder holding the code for this lesson!
 
-ADK will print a local URL, typically `http://127.0.0.1:8000`. Open it in your browser and you'll see something like this:
+ADK will print a local URL, typically `http://127.0.0.1:8000`. Open it in your browser and you'll see something like this (the exact UI may have changed from the time I wrote this lesson):
 
 ![ADK Web UI](images/adk_web_ui.png)
 
@@ -201,9 +203,9 @@ You'll see a dropdown with one entry, `lesson02_first_agent`, select it, and you
 
 Right now there's only one agent to pick from, but by the time we're a few lessons in, this dropdown will hold several, which is exactly why the project is structured this way.
 
-> 📌 **NOTE:** If you are coding along with us, then you will see only one entry, `lesson02_first_agent`, in the dropdown. 
+> 📌 **NOTE:** If you are coding along with us, which you should 😊, then you will see only one entry, `lesson02_first_agent`, in the dropdown. 
 >
-> However, if you dowloaded the repo from GitHub and are running this lesson, you will see many more entries in the drop down - pick `lesson02_first_agent`
+> However, if you dowloaded the repo from GitHub and are running this lesson, you will see many more entries in the drop down - pick `lesson02_first_agent` from the many options you see.
 
 ## Step 5: Switch to Gemini Flash model
 
@@ -227,20 +229,20 @@ Set `USE_GEMINI_FLASH` back to `False` before moving on, since Claude Haiku is o
 
 When building production systems that require reliable facts, compliance checks, or structured data extraction, deterministic and concise output is critical. You can _tune_ how an LLM samples and formats its responses by specifying generation parameters, also called _hyperparameters_.
 
-In Google ADK 2.5.0, hyperparameters are configured using `google.genai.types.GenerateContentConfig` class and passed directly into the `generate_content_config` parameter of the `Agent` constructor - this is an optional parameter to the `Agent(...)` constructor. This provides a unified configuration interface whether you run Gemini or Claude or any other LLM.
+In Google ADK 2.5.0, hyperparameters are configured using `google.genai.types.GenerateContentConfig` class and passed directly into the `generate_content_config` parameter of the `Agent` constructor - this is an optional parameter. It provides a unified configuration interface whether you run Gemini or Claude or any other LLM.
 
 ### Core Hyperparameters
 
 | Parameter | What it Means (What it Controls) | Possible Values | Default Value |
 | :--- | :--- | :--- | :--- |
 | **`temperature`** | Controls randomness and creativity. Lower values produce more deterministic, focused answers; higher values increase output variety. | 0.0 to 1.0 (Claude) / 0.0 to 2.0 (Gemini) | 0.7 to 1.0 |
-| **`max_output_tokens`** | Sets the hard upper limit on the number of generated tokens in a single response turn. | Integer $\ge 1$ (up to model output limit) | 4096 or 8192 |
+| **`max_output_tokens`** | Sets the hard upper limit on the number of generated tokens in a single response turn. The LLM will cut off it's response if this limit is reached, even if response is not complete! | Integer $\ge 1$ (up to model output limit) | 4096 or 8192 |
 | **`top_p` (Nucleus Sampling)** | Restricts token selection to the cumulative probability threshold $p$. Lowering it eliminates the long tail of unlikely words. | 0.0 to 1.0 | 1.0 (full distribution) |
 | **`top_k`** | Limits token selection to the top $k$ most probable candidate tokens at each generation step. | Integer $\ge 1$ | 40 (Gemini; ignored by Claude) |
 
 ### How to Apply Hyperparameters in Code
 
-Copy the `lesson02_first_agent` and all its contents to a new folder `lesson02a_first_agent_hyperparams`.
+If you are coding along with us, copy the `lesson02_first_agent` and all its contents to a new folder `lesson02a_first_agent_hyperparams`. In this lesson, we'll keep the same agent as in previous part, just add in the hyper-parameters.
 
 Modify `agents/lesson02a_first_agent_hyperparams/agent.py` as shown below:
 
